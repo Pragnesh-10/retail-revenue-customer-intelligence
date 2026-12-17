@@ -1,8 +1,33 @@
+# Local datasets. Keep documentation tracked.
+data/*
+!data/README.md
 
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Generated outputs
+logs/
+artifacts/
+models/
+reports/generated/
+
+# OS/editor
 .DS_Store
-
-data/
-
-
-*.pyc
-.DS_Store
+.vscode/
+.idea/
