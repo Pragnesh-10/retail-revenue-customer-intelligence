@@ -49,6 +49,7 @@ Cross-cutting: configuration, logging, tests, documentation
 ```text
 config/       Runtime configuration
 data/         Local raw and processed data (not committed)
+docs/         Architecture, roadmap, and data contracts
 notebooks/    Exploration and experiments
 src/          Reusable Python application code
 sql/          Database schema and analytical queries
@@ -58,6 +59,12 @@ reports/      Business findings and model reports
 ```
 
 The repository is being migrated incrementally. Existing notebooks and SQL files remain the reference until their reusable logic is moved into tested modules.
+
+## Implementation roadmap
+
+See [docs/ROADMAP.md](docs/ROADMAP.md) for phased milestones, scope, and acceptance criteria.
+
+The first engineering deliverable is defined in [docs/DATA_CONTRACT.md](docs/DATA_CONTRACT.md). It specifies the expected transaction schema, classification policy, duplicate and missing-value handling, and validation report.
 
 ## Data
 
@@ -84,6 +91,8 @@ Configuration defaults are documented in [config/config.yaml](config/config.yaml
 ## Current implementation status
 
 - [x] Initial architecture and repository conventions
+- [x] Phased implementation roadmap and acceptance criteria
+- [x] Initial data pipeline contract
 - [ ] Reusable ingestion, cleaning, and validation modules
 - [ ] MySQL schema and repeatable loading process
 - [ ] Reusable revenue, retention, RFM, and cancellation analytics
