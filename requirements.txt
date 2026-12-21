@@ -5,5 +5,5 @@ seaborn
 jupyter
 ipykernel
 openpyxl
-mysql-connector-python
-sqlalchemy
+
+scikit-learn
