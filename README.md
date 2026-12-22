@@ -56,9 +56,6 @@ The raw dataset is not included in this repository. Download it from the origina
 ```text
 retail-revenue-customer-intelligence/
 │
-├── config/
-│   └── config.yaml
-│
 ├── data_cleaning.ipynb
 ├── data_quality.ipynb
 ├── data_understanding.ipynb
