@@ -56,6 +56,9 @@ The raw dataset is not included in this repository. Download it from the origina
 ```text
 retail-revenue-customer-intelligence/
 │
+├── config/
+│   └── config.yaml
+│
 ├── data_cleaning.ipynb
 ├── data_quality.ipynb
 ├── data_understanding.ipynb
@@ -206,4 +209,235 @@ Some important observations:
 - Retained customers had lower average recency than churned customers.
 - Retained customers showed higher average purchase frequency.
 - Retained customers generated higher average monetary value.
-- Retained customers purchased a wider variety
+- Retained customers purchased a wider variety of products.
+- Frequency and monetary value showed strong positive correlation.
+
+These findings indicate associations between purchasing behaviour and churn. They should not be interpreted as evidence of causation.
+
+### 8. Train-Test Strategy
+
+A temporal split was used to evaluate the models on later customer snapshots.
+
+The split was designed to preserve chronological order and reduce overlap between training and evaluation prediction windows.
+
+| Dataset | Snapshot period |
+|---|---|
+| Training | June 2010 to March 2011 |
+| Purge period | April 2011 to May 2011 |
+| Testing | June 2011 to August 2011 |
+
+The training dataset contained 31,309 customer snapshots.
+
+The test dataset contained 8,267 customer snapshots.
+
+The same customer can appear in different periods. Therefore, the evaluation measures performance on future customer snapshots, not generalisation to entirely unseen customers.
+
+### 9. Model Development
+
+Three classification algorithms were explored:
+
+- Logistic Regression
+- Decision Tree
+- Random Forest
+
+The models were evaluated using:
+
+- Accuracy
+- Precision
+- Recall
+- F1-score
+- ROC-AUC
+- PR-AUC
+
+PR-AUC was included because churn prediction is a classification problem where precision and recall are important for identifying at-risk customers.
+
+#### Model comparison
+
+| Model | Accuracy | Precision | Recall | F1-score | ROC-AUC | PR-AUC |
+|---|---:|---:|---:|---:|---:|---:|
+| Logistic Regression | 0.6707 | 0.6045 | 0.7309 | 0.6617 | 0.7452 | 0.6755 |
+| Decision Tree | 0.6566 | 0.5746 | 0.8495 | 0.6855 | 0.7509 | 0.6536 |
+| Random Forest | 0.6659 | 0.5830 | 0.8487 | 0.6912 | 0.7562 | 0.6786 |
+
+The Random Forest achieved the highest F1-score, ROC-AUC, and PR-AUC among these reported baseline results.
+
+It was selected for further feature evaluation and threshold analysis.
+
+### 10. Feature Selection
+
+Feature importance and feature-set comparisons were used to investigate whether all engineered features contributed useful predictive information.
+
+The final candidate feature set contains six features:
+
+- `Recency_Days`
+- `Frequency`
+- `Monetary`
+- `Product_Diversity`
+- `Average_Order_Value`
+- `Tenure_Days`
+
+`Total_Quantity` was excluded from this candidate because its removal produced nearly unchanged validation ROC-AUC and PR-AUC.
+
+The six-feature model was evaluated on the temporal test dataset.
+
+**Important:** Feature importance reflects model behaviour. It does not establish causal relationships between customer characteristics and churn.
+
+### 11. Threshold Analysis
+
+A classification threshold determines how many customers are flagged as potentially at risk.
+
+A lower threshold generally increases recall but also increases the number of false positives.
+
+A higher threshold generally reduces the number of customers targeted but risks missing more churners.
+
+Threshold selection was explored using validation data, with F1-score used as one selection criterion.
+
+A threshold of 0.30 was examined as a high-recall operating point for the six-feature Random Forest.
+
+#### Six-feature model at threshold 0.30
+
+| Metric | Result |
+|---|---:|
+| Accuracy | 0.5876 |
+| Precision | 0.5172 |
+| Recall | 0.9635 |
+| F1-score | 0.6731 |
+| ROC-AUC | 0.7546 |
+| PR-AUC | 0.6798 |
+
+Confusion matrix:
+
+| | Predicted Retained | Predicted Churned |
+|---|---:|---:|
+| Actual Retained | 1,349 | 3,276 |
+| Actual Churned | 133 | 3,509 |
+
+At this threshold, the model identifies a large proportion of churned customer snapshots, but it also flags many retained customers.
+
+The threshold is therefore a high-recall operating point, not automatically the best business decision.
+
+The test results were explored during model and threshold analysis. They should be treated as exploratory temporal evaluation rather than a completely untouched final holdout.
+
+## Business Impact Analysis
+
+A simplified business impact analysis was conducted to understand how churn predictions might support retention campaigns.
+
+The analysis used illustrative assumptions:
+
+| Assumption | Value |
+|---|---:|
+| Contact cost per customer | ₹20 |
+| Incremental profit per saved customer | ₹500 |
+| Campaign success rate among correctly identified churners | 20% |
+
+Under these assumptions, the threshold 0.30 evaluation produced:
+
+| Measure | Estimated result |
+|---|---:|
+| Customers targeted | 6,789 |
+| Correctly identified churners | 3,515 |
+| Expected saved customers | 703 |
+| Campaign cost | ₹135,780 |
+| Expected incremental profit | ₹351,500 |
+| Estimated net benefit | ₹215,720 |
+
+These estimates are hypothetical. They are not measured campaign outcomes.
+
+The model predicts churn risk. It does not establish which customers will respond to a retention campaign. A controlled experiment or uplift modelling approach would be needed to estimate the actual causal effect of retention interventions.
+
+## Key Findings
+
+1. Customer purchasing frequency and monetary value are important indicators associated with churn.
+2. Recency is useful for distinguishing customers with different levels of recent activity.
+3. Cancellation adjustment changes the measurement of retained purchase quantities and revenue.
+4. Random Forest performed better than the reported Logistic Regression and Decision Tree baselines on F1-score and ranking metrics.
+5. Classification threshold selection has a substantial effect on customer targeting volume.
+6. A high-recall strategy identifies more potential churners but also increases false-positive targeting.
+7. Business profitability depends on campaign cost, customer value, and actual intervention success.
+
+## Technology Stack
+
+- Python
+- Pandas
+- NumPy
+- Matplotlib
+- Seaborn
+- Scikit-learn
+- Jupyter Notebook
+- SQL
+
+The exact installed package versions and dependencies are documented in `requirements.txt`.
+
+## How to Run the Project
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Pragnesh-10/retail-revenue-customer-intelligence.git
+```
+
+### 2. Navigate to the project directory
+
+```bash
+cd retail-revenue-customer-intelligence
+```
+
+### 3. Create a virtual environment
+
+```bash
+python -m venv venv
+```
+
+Activate it:
+
+Windows:
+
+```bash
+venv\Scripts\activate
+```
+
+macOS/Linux:
+
+```bash
+source venv/bin/activate
+```
+
+### 4. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 5. Download the dataset
+
+Download Online Retail II from the [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/502/online+retail+ii).
+
+Place the dataset in the location expected by the notebooks, or update the notebook's data-loading path.
+
+### 6. Run the notebooks
+
+Open Jupyter Notebook:
+
+```bash
+jupyter notebook
+```
+
+Recommended order:
+
+1. `data_understanding.ipynb`
+2. `data_quality.ipynb`
+3. `data_cleaning.ipynb`
+4. `EDA.ipynb`
+5. `churn_predection.ipynb`
+
+Some notebooks may require their input data or intermediate outputs from earlier steps.
+
+## Conclusion
+
+This project demonstrates an end-to-end analytical approach to retail customer intelligence.
+
+It combines transaction-level data cleaning, cancellation adjustment, customer-level feature engineering, temporal churn labelling, exploratory data analysis, machine learning, and business impact estimation.
+
+The main objective is to translate historical transaction data into useful customer insights and demonstrate how predictive modelling might support customer retention decisions.
+
+The results also highlight the importance of data quality, temporal validation, threshold selection, and clearly documented business assumptions when developing machine learning solutions.
