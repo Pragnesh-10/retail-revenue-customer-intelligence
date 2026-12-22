@@ -1,5 +1,5 @@
 use retail_intelligence;
-LOAD DATA LOCAL INFILE '/Users/ypragnesh/Desktop/retail-revenue-customer-intelligence/data/online_retail_cleaned.csv'
+LOAD DATA LOCAL INFILE 'data/online_retail_cleaned.csv'
 INTO TABLE retail_transactions
 CHARACTER SET utf8mb4
 FIELDS TERMINATED BY ','
